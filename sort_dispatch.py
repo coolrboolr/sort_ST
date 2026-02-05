@@ -2,6 +2,18 @@
 
 from __future__ import annotations
 
+
+class InvalidPackageInputError(ValueError):
+    """Raised when package dimensions or mass are invalid."""
+
+
+def _validate_package_inputs(width: float, height: float, length: float, mass: float) -> None:
+    if min(width, height, length, mass) < 0:
+        raise InvalidPackageInputError(
+            "Invalid package dimensions or mass: values cannot be negative"
+        )
+
+
 def sort(width: float, height: float, length: float, mass: float) -> str:
     """Return the destination stack for a package.
 
@@ -12,6 +24,12 @@ def sort(width: float, height: float, length: float, mass: float) -> str:
     - special if exactly one of bulky/heavy
     - standard otherwise
     """
+
+    try:
+        _validate_package_inputs(width, height, length, mass)
+    except InvalidPackageInputError:
+        # If the numbers are nonsense, the conveyor line just sends it to REJECTED.
+        return "REJECTED"
 
     # Tiny bit of math flex: `prod` keeps the volume formula readable.
     volume = width * height * length
